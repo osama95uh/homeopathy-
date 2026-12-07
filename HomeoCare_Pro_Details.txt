@@ -1,0 +1,124 @@
+================================================================================
+HomeoCare — Homeopathic Clinic Management Suite (Offline)
+================================================================================
+
+হোমিওপ্যাথিক ডাক্তার, রিসেপশনিস্ট এবং ইন-হাউস ডিসপেনসারির
+জন্য তৈরি অফলাইন ডেস্কটপ ক্লিনিক ম্যানেজমেন্ট ও রেপার্টরি সফটওয়্যার।
+ রোগীর কেস-টেকিং, রেপার্টোরাইজেশন, মেটেরিয়া মেডিকা রেফারেন্স,
+বাংলা/ইংরেজি প্রেসক্রিপশন প্রিন্ট, ডিসপেনসারি স্টক এবং বিলিং পরিচালনা করা যায়।
+
+--------------------------------------------------------------------------------
+১. প্রযুক্তি ও আর্কিটেকচার (Tech Stack)
+--------------------------------------------------------------------------------
+- ডেস্কটপ ফ্রেমওয়ার্ক : Tauri v2 (Rust backend + WebView UI)
+- ফ্রন্টএন্ড          : React 18, TypeScript, Tailwind CSS, Lucide Icons
+- ডাটাবেজ            : Embedded SQLite 3 (WAL mode + Foreign Keys + FTS5)
+    * clinic.db      : রোগী, ভিজিট, প্রেসক্রিপশন, স্টক, বিলিং ও ইউজার ডেটা
+    * knowledge.db   : অফলাইন Repertory ও Boericke Materia Medica (34.99 MB)
+- ক্রস-প্ল্যাটফর্ম    : Linux এবং Windows 10/11 (64-bit)
+
+--------------------------------------------------------------------------------
+২. ইউজার রোল ও ডিফল্ট অফলাইন PIN
+--------------------------------------------------------------------------------
+(Settings & Backup থেকে যেকোনো সময় PIN পরিবর্তন ও নতুন স্টাফ যোগ করা যায়)
+
+1. Doctor (PIN: 1234)
+   - সম্পূর্ণ অ্যাক্সেস: Dashboard, OPD, Case Taking, Repertory & MM,
+     Dispensary, Billing, Settings & Backup
+
+2. Reception (PIN: 1111)
+   - Dashboard, Patients & OPD Queue, Billing & Reports
+
+3. Dispensary (PIN: 2222)
+   - Dispensary Queue, Stock Inventory, Audit Log
+
+--------------------------------------------------------------------------------
+৩. মূল মডিউল ও ফিচারসমূহ
+--------------------------------------------------------------------------------
+
+[ক] Chamber Dashboard ও Quick Search (Ctrl+K)
+- আজকের OPD Waiting / In-Consultation সংখ্যা, Pending Dispensary, Low Stock
+  Alerts এবং আজকের কালেকশন ও বকেয়া (Due) এক নজরে দেখা যায়।
+- আজকের নির্ধারিত Follow-Up অ্যাপয়েন্টমেন্ট থেকে সরাসরি Check In করা যায়।
+- Ctrl+K চাপলে Command Palette ওপেন হয়—রোগী (নাম/ফোন/কোড), ওষুধ বা রুব্রিক
+  সার্চ করে কীবোর্ডের Arrow/Enter দিয়েই সরাসরি যাওয়া যায়।
+
+[খ] Patients & OPD Token Queue
+- নতুন রোগী রেজিস্ট্রেশন (অটোমেটিক কোড HOM-YYYY-XXXX), বয়স (বছর ও মাস),
+  রক্তের গ্রুপ, পেশা, অ্যালার্জি ও Constitutional Summary সংরক্ষণ।
+- প্রতিদিন অটো-রিসেট হওয়া OPD Token Queue (#1, #2...) ও স্ট্যাটাস ট্র্যাকিং:
+  Waiting -> In Consultation -> Dispensing -> Completed
+- Follow-Up অ্যাপয়েন্টমেন্ট শিডিউলিং ও Check-In।
+
+[গ] Classical Homeopathic Case-Taking (EMR)
+- ৩টি মোড: Acute Mode, Chronic Constitutional Mode, Follow-Up Mode।
+- Vitals: BP, Pulse, Temp (°F), Weight (kg), SpO2 (%)।
+- Complete Symptom: Location, Sensation, < Aggravation, > Amelioration,
+  Concomitants ও Duration।
+- Physical Generals: Thermal state (Chilly / Hot / Ambithermal), Thirst,
+  Appetite, Desires, Aversions, Stool, Urine, Sweat, Sleep/Dreams,
+  Menstrual/Obstetric।
+- Mental Generals & History: Temperament, Fears/Anxieties, Ailments From,
+  Intellect/Memory, Past Illnesses, Suppression History, Family History।
+- Miasmatic Tagging: Psora, Sycosis, Syphilis, Tubercular।
+- Follow-Up & Hering's Law: আগের ওষুধের প্রতিক্রিয়া, Hering's Direction of
+  Cure নোট এবং Kent's 2nd Prescription সিদ্ধান্ত (Wait & Watch / Sac Lac,
+  Repeat, Raise Potency, Change Remedy)।
+- Next Visit Date: কেস ফাইনাল করলে অটোমেটিক পরের ভিজিটের অ্যাপয়েন্টমেন্ট হয়।
+- Photos & Lab Reports: চর্মরোগ বা রিপোর্ট আপলোড এবং Before/After তুলনা।
+
+[ঘ] Offline Repertory & Materia Medica Studio
+- Repertory ডাটাবেজ (Repertorium Publicum / Kent-derived via OOREP):
+    * Chapters            : 41 টি
+    * Rubrics (লক্ষণ)    : 74,662 টি
+    * Remedies (ওষুধ)     : 2,566 টি (Polycrest: 101 টি)
+    * Grade Mappings      : 735,443 টি (Grade 1: 465,275 | Grade 2: 198,587 | Grade 3: 71,581)
+- FTS5 তাৎক্ষণিক সার্চ (< 10 ms) এবং Chapter Tree Browser।
+- Symptom Weight (1-4), Eliminating Rubric (Elim) ফিল্টার ও ৪টি Analysis Mode:
+  Totality, Pure Coverage, Small Remedy Boost, Elimination Filter।
+- Repertorization Matrix থেকে ওষুধে ক্লিক করলে Boericke MM ওপেন হয় এবং
+  "+ Rx" ক্লিক করলে সরাসরি প্রেসক্রিপশনে যোগ হয়।
+- Materia Medica ডাটাবেজ (Boericke's Pocket Manual):
+    * Remedy Monographs   : 725 টি (9th Ed: 688 | OOREP 1906 Ed: 37)
+    * Clinical Sections   : 5,415 টি
+    * ডাক্তারের নিজস্ব Personal Clinical Notes সেভ করা যায়।
+    * পাশাপাশি সর্বোচ্চ ৩টি ওষুধের Side-by-Side তুলনা।
+
+[ঙ] Bilingual Prescription (Rx) ও প্রিন্টিং
+- Potency Scales: C, X, M, LM, MT (Ø/Q), Placebo, Other ও "+ Sac Lac / Placebo" বাটন।
+- Vehicles: Globules #30/#20/#10, Sac Lac, Distilled Water, Drops, External/Ointment।
+- ভাষা: English Only, বাংলা Only, অথবা English + বাংলা (Dosage ও পথ্য/নিয়মাবলি)।
+- গোপনীয়তা: Patient Copy-তে ওষুধের নাম লুকিয়ে রাখা যায় (Chamber Dispensed),
+  আর Dispensary Copy-তে পুরো ওষুধের নাম প্রিন্ট হয়।
+- ক্লিন প্রিন্ট: প্রিন্ট করলে শুধু প্রেসক্রিপশন বা রিসিট প্রিন্ট/PDF হয়।
+
+[চ] In-House Dispensary & Stock Inventory
+- ডাক্তার প্রেসক্রিপশন সেভ করলে অটোমেটিক Dispense Queue-তে চলে আসে।
+- Mark Dispensed করলে স্টক থেকে ইউনিট কেটে নেয় ও Stock Movement Audit Log রাখে।
+- লো-স্টক অ্যালার্ট, ব্যাচ নম্বর ও এক্সপায়ারি ডেট ট্র্যাকিং।
+
+[ছ] Billing, Invoices & Analytics
+- কনসাল্টেশন ফি ও ওষুধের চার্জসহ ইনভয়েস (INV-YYYYMM-XXXX), ডিসকাউন্ট,
+  Partial/Due Payment (Cash, bKash, Nagad, Card, Bank) ও প্রিন্টেবল রিসিট।
+- গত ৩০ দিনের Total Billed, Collected, Outstanding Due ও Top Prescribed Remedies।
+
+[জ] Portable Backup & Restore (Linux <-> Windows)
+- Create Backup ZIP Now: clinic.db ও attachments/ সহ .zip ব্যাকআপ তৈরি করে।
+- Auto Backup on Exit: অ্যাপ বন্ধ করার সময় স্বয়ংক্রিয় ব্যাকআপ নেয়।
+- Export ZIP: নেটিভ Save File ডায়ালগের মাধ্যমে যেকোনো ফোল্ডারে সেভ করা যায়।
+- Restore from ZIP: Linux থেকে Windows বা Windows থেকে Linux-এ ডেটা আনা যায়।
+
+--------------------------------------------------------------------------------
+৪. ইনস্টলেশন ও ব্যবহার (Windows & Linux)
+--------------------------------------------------------------------------------
+- Windows Setup Installer:
+  HomeoCare Pro_1.0.0_x64-setup.exe (16 MB)
+  * শুধু এই একটি .exe ফাইল যেকোনো Windows 10/11 (64-bit) PC-তে নিয়ে
+    ডাবল-ক্লিক করে ইনস্টল করলেই Desktop ও Windows Start Menu-তে শর্টকাট
+    তৈরি হয়ে যাবে। আলাদা কোনো ফোল্ডার বা কোড নেওয়ার দরকার নেই।
+  * Windows 11-এ কোনো dependency লাগে না; Windows 10-এ শুধু Microsoft Edge
+    WebView2 Runtime না থাকলে সেটি ইনস্টল থাকতে হয়।
+
+- Linux Development Mode:
+  npm run tauri dev
+================================================================================
